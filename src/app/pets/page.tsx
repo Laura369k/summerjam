@@ -1,9 +1,11 @@
+'use client'
+
 import { useState } from 'react'
-import { usePets } from '../context/PetContext'
-import { breedsFor } from '../data/breeds'
-import { ageInMonths } from '../lib/weight'
-import type { Pet, Species, ActivityLevel, WeightGoal } from '../types'
-import { PageHeader, Card } from '../components/ui'
+import { usePets } from '@/context/PetContext'
+import { breedsFor } from '@/data/breeds'
+import { ageInMonths } from '@/lib/weight'
+import type { Pet, Species, ActivityLevel, WeightGoal } from '@/types'
+import { PageHeader, Card } from '@/components/ui'
 
 type FormState = Omit<Pet, 'id' | 'createdAt'>
 
@@ -29,7 +31,7 @@ function petToForm(p: Pet): FormState {
   return rest
 }
 
-export function PetsPage() {
+export default function PetsPage() {
   const { pets, addPet, updatePet, removePet, setActivePetId, activePetId } = usePets()
   const [editing, setEditing] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)

@@ -1,4 +1,8 @@
-import { NavLink, Outlet } from 'react-router-dom'
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import type { ReactNode } from 'react'
 import { PetSwitcher } from './PetSwitcher'
 import { DisclaimerBar } from './Disclaimer'
 
@@ -15,38 +19,43 @@ const NAV = [
   { to: '/guides', label: 'Care guides', icon: '📖' },
 ]
 
-export function Layout() {
+export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
+
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="brand">
+        <Link href="/" className="brand">
           <span className="brand-mark" aria-hidden>🐾</span>
           <div>
             <div className="brand-name">PawPlan</div>
             <div className="brand-tier">Premium · Ad-free</div>
           </div>
-        </div>
+        </Link>
         <PetSwitcher />
       </header>
 
       <div className="app-body">
         <nav className="app-nav" aria-label="Primary">
-          {NAV.map((n) => (
-            <NavLink
-              key={n.to}
-              to={n.to}
-              end={n.end}
-              className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
-            >
-              <span className="nav-icon" aria-hidden>{n.icon}</span>
-              <span className="nav-label">{n.label}</span>
-            </NavLink>
-          ))}
+          {NAV.map((n) => {
+            const active = n.end ? pathname === n.to : pathname.startsWith(n.to)
+            return (
+              <Link
+                key={n.to}
+                href={n.to}
+                className={`nav-item${active ? ' active' : ''}`}
+                aria-current={active ? 'page' : undefined}
+              >
+                <span className="nav-icon" aria-hidden>{n.icon}</span>
+                <span className="nav-label">{n.label}</span>
+              </Link>
+            )
+          })}
         </nav>
 
         <main className="app-main">
           <DisclaimerBar />
-          <Outlet />
+          {children}
         </main>
       </div>
     </div>

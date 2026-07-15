@@ -1,7 +1,9 @@
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
-import { usePets } from '../context/PetContext'
-import { ask, SUGGESTED_QUESTIONS } from '../lib/assistant'
-import { PageHeader, Card, NoPet } from '../components/ui'
+import { usePets } from '@/context/PetContext'
+import { ask, SUGGESTED_QUESTIONS } from '@/lib/assistant'
+import { PageHeader, Card, NoPet } from '@/components/ui'
 
 // Very small markdown-ish renderer for **bold**, _italics_, and line breaks so
 // the assistant's replies read nicely without pulling in a markdown library.
@@ -23,7 +25,7 @@ function renderText(text: string) {
   })
 }
 
-export function Assistant() {
+export default function Assistant() {
   const { activePet, chatsFor, addChat, clearChats } = usePets()
   const [input, setInput] = useState('')
   const [thinking, setThinking] = useState(false)

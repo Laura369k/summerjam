@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 import type { ReactNode } from 'react'
-import type { WeightStatus } from '../lib/weight'
+import type { WeightStatus } from '@/lib/weight'
 
 export function PageHeader({ title, subtitle, icon }: { title: string; subtitle?: string; icon?: string }) {
   return (
@@ -24,7 +24,7 @@ export function NoPet() {
       <div className="empty-emoji" aria-hidden>🐾</div>
       <h2>No pet selected</h2>
       <p>Add a pet profile to unlock personalized diet tracking, health insights, and care.</p>
-      <Link to="/pets" className="btn primary">Add a pet</Link>
+      <Link href="/pets" className="btn primary">Add a pet</Link>
     </div>
   )
 }

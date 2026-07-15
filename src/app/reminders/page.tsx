@@ -1,5 +1,7 @@
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
-import { usePets } from '../context/PetContext'
+import { usePets } from '@/context/PetContext'
 import {
   notificationsSupported,
   permission,
@@ -8,22 +10,34 @@ import {
   nextFireDelay,
   nextFireDate,
   describeDays,
-} from '../lib/reminders'
-import { PageHeader, Card, NoPet } from '../components/ui'
-import type { Reminder } from '../types'
+} from '@/lib/reminders'
+import { PageHeader, Card, NoPet } from '@/components/ui'
+import type { Reminder } from '@/types'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-export function Reminders() {
+export default function Reminders() {
   const { activePet, remindersFor, addReminder, updateReminder, removeReminder } = usePets()
-  const [perm, setPerm] = useState<NotificationPermission>(permission())
-  const [label, setLabel] = useState('Feed ' + (activePet?.name ?? ''))
+  // Start from a stable value for SSR; read the real permission on mount.
+  const [perm, setPerm] = useState<NotificationPermission>('default')
+  const [supported, setSupported] = useState(true)
+  const [label, setLabel] = useState('Feed ')
   const [time, setTime] = useState('08:00')
   const [days, setDays] = useState<number[]>([])
   const timers = useRef<number[]>([])
 
   const pet = activePet
   const list = pet ? remindersFor(pet.id) : []
+
+  useEffect(() => {
+    setSupported(notificationsSupported())
+    setPerm(permission())
+  }, [])
+
+  // Prefill the label with the active pet's name once it has loaded.
+  useEffect(() => {
+    if (activePet) setLabel((l) => (l === '' || l === 'Feed ') ? 'Feed ' + activePet.name : l)
+  }, [activePet])
 
   // Schedule in-app notifications for the currently active pet's reminders.
   useEffect(() => {
@@ -81,7 +95,7 @@ export function Reminders() {
         subtitle={`Custom notifications so you never miss a meal for ${pet.name}.`}
       />
 
-      {!notificationsSupported() ? (
+      {!supported ? (
         <Card><p className="muted">This browser doesn't support notifications. Reminders will still be listed here with their next time.</p></Card>
       ) : perm !== 'granted' ? (
         <Card className="notice">

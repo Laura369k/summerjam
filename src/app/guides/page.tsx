@@ -1,8 +1,10 @@
+'use client'
+
 import { useState } from 'react'
-import { usePets } from '../context/PetContext'
-import { GUIDES, guidesFor, type CareGuide } from '../data/guides'
-import { findBreed } from '../data/breeds'
-import { PageHeader, Card } from '../components/ui'
+import { usePets } from '@/context/PetContext'
+import { GUIDES, guidesFor, type CareGuide } from '@/data/guides'
+import { findBreed } from '@/data/breeds'
+import { PageHeader, Card } from '@/components/ui'
 
 function GuideCard({ g, defaultOpen }: { g: CareGuide; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(!!defaultOpen)
@@ -41,7 +43,7 @@ function GuideCard({ g, defaultOpen }: { g: CareGuide; defaultOpen?: boolean }) 
   )
 }
 
-export function Guides() {
+export default function Guides() {
   const { activePet } = usePets()
   const std = activePet ? findBreed(activePet.species, activePet.breed) : undefined
   const coat = std?.coat

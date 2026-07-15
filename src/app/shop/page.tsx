@@ -1,15 +1,23 @@
-import { useState } from 'react'
-import { usePets } from '../context/PetContext'
-import { PRICE_COMPARISONS, MONEY_SAVING_TIPS, type ProductPrices } from '../data/stores'
-import { PageHeader, Card } from '../components/ui'
+'use client'
+
+import { useEffect, useState } from 'react'
+import { usePets } from '@/context/PetContext'
+import { PRICE_COMPARISONS, MONEY_SAVING_TIPS, type ProductPrices } from '@/data/stores'
+import { PageHeader, Card } from '@/components/ui'
 
 function cheapest(p: ProductPrices) {
   return p.prices.reduce((min, x) => (x.price < min.price ? x : min), p.prices[0])
 }
 
-export function Shop() {
+export default function Shop() {
   const { activePet } = usePets()
-  const [filter, setFilter] = useState<'all' | 'dog' | 'cat'>(activePet ? activePet.species : 'all')
+  const [filter, setFilter] = useState<'all' | 'dog' | 'cat'>('all')
+
+  // Once the active pet loads (from localStorage on the client), default the
+  // filter to that pet's species for convenience.
+  useEffect(() => {
+    if (activePet) setFilter(activePet.species)
+  }, [activePet])
 
   const list = PRICE_COMPARISONS.filter((p) => filter === 'all' || p.species === filter)
 

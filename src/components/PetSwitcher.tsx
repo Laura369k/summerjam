@@ -1,5 +1,7 @@
-import { usePets } from '../context/PetContext'
-import { Link } from 'react-router-dom'
+'use client'
+
+import Link from 'next/link'
+import { usePets } from '@/context/PetContext'
 
 // Compact active-pet selector shown in the header so every screen operates on
 // the currently selected animal.
@@ -8,7 +10,7 @@ export function PetSwitcher() {
 
   if (pets.length === 0) {
     return (
-      <Link to="/pets" className="pet-switcher-empty">
+      <Link href="/pets" className="pet-switcher-empty">
         + Add your first pet
       </Link>
     )

@@ -35,18 +35,24 @@ and everyday care support for dogs and cats.
 
 ## Tech stack
 
-- **React 18 + TypeScript** with **Vite**
-- **React Router** for navigation
+- **Next.js 14 (App Router) + React 18 + TypeScript**
+- **File-system routing** under `src/app` with a shared root layout
 - **Recharts** for diet/weight trend charts
 - **localStorage** persistence (no backend required — private and offline-first)
+
+All interactive screens are React client components; state is loaded from
+`localStorage` on mount so the server-rendered HTML and the first client render
+match (no hydration mismatches).
 
 ## Getting started
 
 ```bash
 npm install
-npm run dev      # start the dev server
-npm run build    # type-check + production build
-npm run preview  # preview the production build
+npm run dev      # start the dev server (http://localhost:3000)
+npm run build    # production build
+npm run start    # serve the production build
+npm run lint     # eslint (next lint)
+npm run typecheck # tsc --noEmit
 ```
 
 ## Optional: live AI assistant
@@ -65,10 +71,11 @@ or errors.
 
 ```
 src/
+  app/         Next.js App Router — root layout, globals.css, and one folder
+               per route: / (Dashboard), pets, diet, weight, food, assistant,
+               shop, vets, reminders, guides
   data/        breed standards, food catalog, store prices, vets, care guides
   lib/         weight assessment, calories, assistant, reminders, storage
   context/     PetContext — app state over localStorage
-  components/  layout, nav, pet switcher, disclaimer, shared UI
-  pages/       Dashboard, Pets, Diet, Weight, Food, Assistant, Shop, Vets,
-               Reminders, Guides
+  components/  AppShell (header + nav), pet switcher, disclaimer, shared UI
 ```

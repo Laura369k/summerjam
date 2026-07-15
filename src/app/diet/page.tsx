@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+'use client'
+
+import { useEffect, useMemo, useState } from 'react'
 import {
   ResponsiveContainer,
   LineChart,
@@ -12,10 +14,10 @@ import {
   Legend,
   ReferenceLine,
 } from 'recharts'
-import { usePets } from '../context/PetContext'
-import { dailyCalories } from '../lib/weight'
-import { PageHeader, Card, NoPet } from '../components/ui'
-import { DisclaimerInline } from '../components/Disclaimer'
+import { usePets } from '@/context/PetContext'
+import { dailyCalories } from '@/lib/weight'
+import { PageHeader, Card, NoPet } from '@/components/ui'
+import { DisclaimerInline } from '@/components/Disclaimer'
 
 type Range = 'day' | 'week' | 'month'
 
@@ -27,17 +29,23 @@ function startOf(range: Range, from = new Date()): Date {
   return d
 }
 
-export function DietTracker() {
+export default function DietTracker() {
   const { activePet, mealsFor, weightsFor, addMeal, removeMeal, addWeight } = usePets()
   const [range, setRange] = useState<Range>('week')
 
   const [food, setFood] = useState('')
   const [offered, setOffered] = useState('')
   const [eaten, setEaten] = useState('')
-  const [when, setWhen] = useState(() => new Date().toISOString().slice(0, 16))
-
-  const [wDate, setWDate] = useState(() => new Date().toISOString().slice(0, 10))
+  // Date defaults are set on the client to avoid SSR/CSR hydration mismatches.
+  const [when, setWhen] = useState('')
+  const [wDate, setWDate] = useState('')
   const [wKg, setWKg] = useState('')
+
+  useEffect(() => {
+    const now = new Date()
+    setWhen(now.toISOString().slice(0, 16))
+    setWDate(now.toISOString().slice(0, 10))
+  }, [])
 
   const pet = activePet
   const meals = useMemo(() => (pet ? mealsFor(pet.id) : []), [pet, mealsFor])
@@ -91,7 +99,7 @@ export function DietTracker() {
     if (!food || !offered) return
     addMeal({
       petId: pet!.id,
-      at: new Date(when).toISOString(),
+      at: when ? new Date(when).toISOString() : new Date().toISOString(),
       food,
       offeredG: Number(offered),
       eatenG: Number(eaten || offered),
@@ -104,7 +112,7 @@ export function DietTracker() {
   function submitWeight(e: React.FormEvent) {
     e.preventDefault()
     if (!wKg) return
-    addWeight({ petId: pet!.id, date: wDate, weightKg: Number(wKg) })
+    addWeight({ petId: pet!.id, date: wDate || new Date().toISOString().slice(0, 10), weightKg: Number(wKg) })
     setWKg('')
   }
 

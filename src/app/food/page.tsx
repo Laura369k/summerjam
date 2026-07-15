@@ -1,9 +1,11 @@
-import { usePets } from '../context/PetContext'
-import { recommendFoods, type FoodProduct } from '../data/foods'
-import { assessWeight, dailyCalories } from '../lib/weight'
-import { PageHeader, Card, NoPet } from '../components/ui'
-import { DisclaimerInline } from '../components/Disclaimer'
-import { Link } from 'react-router-dom'
+'use client'
+
+import Link from 'next/link'
+import { usePets } from '@/context/PetContext'
+import { recommendFoods, type FoodProduct } from '@/data/foods'
+import { assessWeight, dailyCalories } from '@/lib/weight'
+import { PageHeader, Card, NoPet } from '@/components/ui'
+import { DisclaimerInline } from '@/components/Disclaimer'
 
 const GOAL_LABEL = { lose: 'weight loss', maintain: 'maintenance', gain: 'weight gain' } as const
 const TIER_LABEL = ['', 'Budget', 'Mid-range', 'Premium']
@@ -34,7 +36,7 @@ function FoodRow({ f, dailyKcal }: { f: FoodProduct; dailyKcal: number }) {
   )
 }
 
-export function FoodPicks() {
+export default function FoodPicks() {
   const { activePet } = usePets()
   if (!activePet) {
     return (
@@ -97,7 +99,7 @@ export function FoodPicks() {
       <Card>
         <p className="muted">
           Looking to save money on any of these? Check{' '}
-          <Link to="/shop">Where to buy →</Link> for price comparisons and deals.
+          <Link href="/shop">Where to buy →</Link> for price comparisons and deals.
         </p>
       </Card>
     </div>

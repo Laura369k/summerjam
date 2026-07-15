@@ -71,7 +71,7 @@ a { color: var(--teal-600); }
   background: linear-gradient(120deg, var(--teal-700), var(--teal-500));
   color: #fff; position: sticky; top: 0; z-index: 20;
 }
-.brand { display: flex; align-items: center; gap: 0.65rem; }
+.brand { display: flex; align-items: center; gap: 0.65rem; color: #fff; text-decoration: none; }
 .brand-mark { font-size: 1.75rem; }
 .brand-name { font-weight: 700; font-size: 1.15rem; letter-spacing: -0.01em; }
 .brand-tier { font-size: 0.72rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.08em; }

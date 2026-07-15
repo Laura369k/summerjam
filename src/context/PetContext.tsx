@@ -1,8 +1,13 @@
+'use client'
+
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import type { Pet, MealEntry, WeightEntry, Reminder, ChatMessage } from '../types'
-import { store, uid } from '../lib/storage'
+import type { Pet, MealEntry, WeightEntry, Reminder, ChatMessage } from '@/types'
+import { store, uid } from '@/lib/storage'
 
 interface PetContextValue {
+  /** true once state has been loaded from localStorage in the browser */
+  hydrated: boolean
+
   pets: Pet[]
   activePet: Pet | null
   activePetId: string | null
@@ -37,23 +42,39 @@ interface PetContextValue {
 const PetContext = createContext<PetContextValue | null>(null)
 
 export function PetProvider({ children }: { children: ReactNode }) {
-  const [pets, setPets] = useState<Pet[]>(() => store.getPets())
-  const [meals, setMeals] = useState<MealEntry[]>(() => store.getMeals())
-  const [weights, setWeights] = useState<WeightEntry[]>(() => store.getWeights())
-  const [reminders, setReminders] = useState<Reminder[]>(() => store.getReminders())
-  const [chats, setChats] = useState<ChatMessage[]>(() => store.getChats())
-  const [activePetId, setActivePetIdState] = useState<string | null>(() => store.getActivePet())
+  // Start empty so the server render and the first client render match exactly
+  // (localStorage isn't available during SSR). Real data is loaded on mount.
+  const [pets, setPets] = useState<Pet[]>([])
+  const [meals, setMeals] = useState<MealEntry[]>([])
+  const [weights, setWeights] = useState<WeightEntry[]>([])
+  const [reminders, setReminders] = useState<Reminder[]>([])
+  const [chats, setChats] = useState<ChatMessage[]>([])
+  const [activePetId, setActivePetIdState] = useState<string | null>(null)
+  const [hydrated, setHydrated] = useState(false)
 
-  // Persist on change.
-  useEffect(() => store.setPets(pets), [pets])
-  useEffect(() => store.setMeals(meals), [meals])
-  useEffect(() => store.setWeights(weights), [weights])
-  useEffect(() => store.setReminders(reminders), [reminders])
-  useEffect(() => store.setChats(chats), [chats])
-  useEffect(() => store.setActivePet(activePetId), [activePetId])
+  // Load persisted state once, in the browser.
+  useEffect(() => {
+    setPets(store.getPets())
+    setMeals(store.getMeals())
+    setWeights(store.getWeights())
+    setReminders(store.getReminders())
+    setChats(store.getChats())
+    setActivePetIdState(store.getActivePet())
+    setHydrated(true)
+  }, [])
+
+  // Persist on change — but only after the initial load so we never overwrite
+  // stored data with the empty starting state.
+  useEffect(() => { if (hydrated) store.setPets(pets) }, [pets, hydrated])
+  useEffect(() => { if (hydrated) store.setMeals(meals) }, [meals, hydrated])
+  useEffect(() => { if (hydrated) store.setWeights(weights) }, [weights, hydrated])
+  useEffect(() => { if (hydrated) store.setReminders(reminders) }, [reminders, hydrated])
+  useEffect(() => { if (hydrated) store.setChats(chats) }, [chats, hydrated])
+  useEffect(() => { if (hydrated) store.setActivePet(activePetId) }, [activePetId, hydrated])
 
   // Keep an active pet selected whenever possible.
   useEffect(() => {
+    if (!hydrated) return
     if (pets.length === 0) {
       if (activePetId !== null) setActivePetIdState(null)
       return
@@ -61,7 +82,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
     if (!activePetId || !pets.some((p) => p.id === activePetId)) {
       setActivePetIdState(pets[0].id)
     }
-  }, [pets, activePetId])
+  }, [pets, activePetId, hydrated])
 
   const setActivePetId = (id: string | null) => setActivePetIdState(id)
 
@@ -69,6 +90,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
     const activePet = pets.find((p) => p.id === activePetId) ?? null
 
     return {
+      hydrated,
       pets,
       activePet,
       activePetId,
@@ -123,7 +145,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
       addChat: (m) => setChats((prev) => [...prev, { ...m, id: uid('c_') }]),
       clearChats: (petId) => setChats((prev) => prev.filter((c) => c.petId !== petId)),
     }
-  }, [pets, meals, weights, reminders, chats, activePetId])
+  }, [pets, meals, weights, reminders, chats, activePetId, hydrated])
 
   return <PetContext.Provider value={value}>{children}</PetContext.Provider>
 }

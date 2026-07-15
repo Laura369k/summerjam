@@ -1,8 +1,10 @@
-import { useState } from 'react'
-import { SAMPLE_VETS, vetSearchUrl, directionsUrl, type DetectedLocation } from '../data/vets'
-import { PageHeader, Card } from '../components/ui'
+'use client'
 
-export function Vets() {
+import { useState } from 'react'
+import { SAMPLE_VETS, vetSearchUrl, directionsUrl, type DetectedLocation } from '@/data/vets'
+import { PageHeader, Card } from '@/components/ui'
+
+export default function Vets() {
   const [loc, setLoc] = useState<DetectedLocation | null>(null)
   const [status, setStatus] = useState<'idle' | 'locating' | 'ok' | 'error'>('idle')
   const [emergencyOnly, setEmergencyOnly] = useState(false)

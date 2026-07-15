@@ -1,10 +1,12 @@
-import { usePets } from '../context/PetContext'
-import { assessWeight, dailyCalories } from '../lib/weight'
-import { findBreed } from '../data/breeds'
-import { PageHeader, Card, NoPet, StatusBadge } from '../components/ui'
-import { DisclaimerInline } from '../components/Disclaimer'
+'use client'
 
-export function WeightCheck() {
+import { usePets } from '@/context/PetContext'
+import { assessWeight, dailyCalories } from '@/lib/weight'
+import { findBreed } from '@/data/breeds'
+import { PageHeader, Card, NoPet, StatusBadge } from '@/components/ui'
+import { DisclaimerInline } from '@/components/Disclaimer'
+
+export default function WeightCheck() {
   const { activePet } = usePets()
   if (!activePet) {
     return (

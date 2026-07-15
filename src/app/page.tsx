@@ -1,10 +1,12 @@
-import { Link } from 'react-router-dom'
-import { usePets } from '../context/PetContext'
-import { assessWeight, dailyCalories, ageInMonths } from '../lib/weight'
-import { nextFireDate, describeDays } from '../lib/reminders'
-import { PageHeader, Card, NoPet, StatusBadge } from '../components/ui'
+'use client'
 
-export function Dashboard() {
+import Link from 'next/link'
+import { usePets } from '@/context/PetContext'
+import { assessWeight, dailyCalories, ageInMonths } from '@/lib/weight'
+import { nextFireDate, describeDays } from '@/lib/reminders'
+import { PageHeader, Card, NoPet, StatusBadge } from '@/components/ui'
+
+export default function Dashboard() {
   const { activePet, mealsFor, weightsFor, remindersFor } = usePets()
 
   if (!activePet) {
@@ -75,8 +77,8 @@ export function Dashboard() {
           <h2>Health snapshot</h2>
           <p>{assessment.detail}</p>
           <div className="inline-actions">
-            <Link to="/weight" className="btn ghost">Full weight check</Link>
-            <Link to="/food" className="btn ghost">Food picks</Link>
+            <Link href="/weight" className="btn ghost">Full weight check</Link>
+            <Link href="/food" className="btn ghost">Food picks</Link>
           </div>
         </Card>
 
@@ -88,7 +90,7 @@ export function Dashboard() {
               <p className="muted">{upcoming.r.label} · {describeDays(upcoming.r.days)}</p>
             </div>
           ) : (
-            <p className="muted">No active reminders. <Link to="/reminders">Set one up →</Link></p>
+            <p className="muted">No active reminders. <Link href="/reminders">Set one up →</Link></p>
           )}
         </Card>
       </div>
@@ -96,11 +98,11 @@ export function Dashboard() {
       <Card>
         <h2>Jump back in</h2>
         <div className="quick-links">
-          <Link to="/diet" className="quick-link"><span aria-hidden>📊</span> Log a meal</Link>
-          <Link to="/assistant" className="quick-link"><span aria-hidden>💬</span> Ask the assistant</Link>
-          <Link to="/shop" className="quick-link"><span aria-hidden>🛒</span> Find cheap food</Link>
-          <Link to="/vets" className="quick-link"><span aria-hidden>🏥</span> Nearby vets</Link>
-          <Link to="/guides" className="quick-link"><span aria-hidden>📖</span> Care guides</Link>
+          <Link href="/diet" className="quick-link"><span aria-hidden>📊</span> Log a meal</Link>
+          <Link href="/assistant" className="quick-link"><span aria-hidden>💬</span> Ask the assistant</Link>
+          <Link href="/shop" className="quick-link"><span aria-hidden>🛒</span> Find cheap food</Link>
+          <Link href="/vets" className="quick-link"><span aria-hidden>🏥</span> Nearby vets</Link>
+          <Link href="/guides" className="quick-link"><span aria-hidden>📖</span> Care guides</Link>
         </div>
       </Card>
     </div>
